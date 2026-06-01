@@ -1,0 +1,399 @@
+{
+	"info": {
+		"_postman_id": "8b5c92c5-55ff-43f1-bd12-fbc9efde8c3a",
+		"name": "Feedback Tracker (FeedBackFlow) APIs",
+		"description": "Comprehensive Postman collection containing all REST API endpoints for user authentication, Mongoose registration, secure profiles, CRUD feedbacks, search queries, status transitions, and analytical dashboard data aggregates. Pre-configured with automatic token extraction scripts.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication Gateway",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"student_user\",\n    \"email\": \"user@gmail.com\",\n    \"password\": \"password123\",\n    \"role\": \"user\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registers a new standard customer account in FeedBackFlow."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"faculty_admin\",\n    \"email\": \"admin@gmail.com\",\n    \"password\": \"password123\",\n    \"role\": \"admin\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registers a new administrative team account in FeedBackFlow with elevated workflow credentials."
+					},
+					"response": []
+				},
+				{
+					"name": "Login Session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Automatically capture JWT token on successful login and store in environment variables",
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.success && jsonData.token) {",
+									"        pm.collectionVariables.set(\"token\", jsonData.token);",
+									"        console.log(\"Postman extracted JWT Token: \" + jsonData.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"user@gmail.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Logs in user, verifies credentials, and triggers the JavaScript automated test script to save the auth token."
+					},
+					"response": []
+				},
+				{
+					"name": "Fetch Profile Info (Me)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/auth/me",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"me"
+							]
+						},
+						"description": "Returns current logged in user details using active bearer headers."
+					},
+					"response": []
+				}
+			],
+			"description": "Handles authentication requests, sign-ups, and user verification logs."
+		},
+		{
+			"name": "Feedback CRUD Board",
+			"item": [
+				{
+					"name": "Submit Feedback Suggestion",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Dashboard layout loading speed is slow\",\n    \"category\": \"bug\",\n    \"rating\": 2,\n    \"description\": \"The main Chart.js elements flicker and freeze the web client when resizing window tabs on mobile views.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/feedback",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"feedback"
+							]
+						},
+						"description": "Submits a new customer feedback card with standard categories and ratings."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Aggregated Analytics Stats",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/feedback/stats",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"feedback",
+								"stats"
+							]
+						},
+						"description": "Retrieves MongoDB aggregates computing totals, average rating metrics, and count groups."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Filtered Feedback List",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/feedback?sort=-createdAt&category=bug&status=pending",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"feedback"
+							],
+							"query": [
+								{
+									"key": "sort",
+									"value": "-createdAt"
+								},
+								{
+									"key": "category",
+									"value": "bug"
+								},
+								{
+									"key": "status",
+									"value": "pending"
+								}
+							]
+						},
+						"description": "Returns list of feedback tickets filtered by category, status steps, search filters, and sorting parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Pending Feedback (User)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Dashboard layout load issues resolved\",\n    \"category\": \"improvement\",\n    \"rating\": 4,\n    \"description\": \"I have verified that using pure CSS animations solves the layout glitches when resizing window tabs on mobile views.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/feedback/{{feedback_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"feedback",
+								"{{feedback_id}}"
+							]
+						},
+						"description": "Allows standard users to edit details of their submitted reviews *strictly while status remains pending*."
+					},
+					"response": []
+				},
+				{
+					"name": "Admin Review Status Update",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"resolved\",\n    \"adminResponse\": \"Excellent suggestion! We have rewritten the grid render loop using Vanilla CSS and successfully optimized performance.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/feedback/{{feedback_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"feedback",
+								"{{feedback_id}}"
+							]
+						},
+						"description": "Allows administrators to cycle tickets through reviewing levels and post official replies."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Feedback Ticket",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/feedback/{{feedback_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"feedback",
+								"{{feedback_id}}"
+							]
+						},
+						"description": "Deletes a feedback ticket from MongoDB. Restricted: Owners can delete own tickets; Admins can delete any ticket."
+					},
+					"response": []
+				}
+			],
+			"description": "Feedback API calls supporting CRUD configurations, workflow statuses, and admin reply logs."
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "feedback_id",
+			"value": "REPLACE_WITH_REAL_MONGO_ID",
+			"type": "string"
+		}
+	]
+}
