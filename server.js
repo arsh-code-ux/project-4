@@ -4,7 +4,6 @@ const morgan = require('morgan');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
-const path = require('path');
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/error');
 
@@ -65,10 +64,6 @@ app.use('/api/', limiter);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/feedback', require('./routes/feedback'));
 
-// --- SERVE PREMIUM SPA FRONTEND ---
-// Serve raw assets from public folder
-app.use(express.static(path.join(__dirname, 'public')));
-
 // Server health-check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -76,11 +71,6 @@ app.get('/api/health', (req, res) => {
     message: 'FeedBackFlow API Gateway is operational',
     timestamp: new Date()
   });
-});
-
-// Catch-all route to serve the Single Page Application (SPA) index file
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // --- GLOBAL ERROR MIDDLEWARE ---
