@@ -64,12 +64,43 @@ app.use('/api/', limiter);
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/feedback', require('./routes/feedback'));
 
+// Root API endpoint
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    name: 'FeedBackFlow API',
+    message: 'Backend API Server is running',
+    version: '1.0.0',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      feedback: '/api/feedback'
+    },
+    timestamp: new Date()
+  });
+});
+
 // Server health-check endpoint
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'FeedBackFlow API Gateway is operational',
     timestamp: new Date()
+  });
+});
+
+// Handle undefined routes
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: 'Route not found',
+    message: `${req.method} ${req.path} endpoint does not exist`,
+    availableEndpoints: {
+      root: 'GET /',
+      health: 'GET /api/health',
+      auth: 'POST /api/auth/register, POST /api/auth/login',
+      feedback: 'GET /api/feedback, POST /api/feedback'
+    }
   });
 });
 
